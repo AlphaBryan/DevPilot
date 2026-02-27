@@ -1,0 +1,232 @@
+{
+  "_description": "Feature flags to enable/disable specific agent behaviors",
+  "_instructions": [
+    "Set any flag to false to disable that feature",
+    "Changes are applied immediately without restart",
+    "Useful for testing, gradual rollout, or customizing workflow"
+  ],
+  
+  "workflow": {
+    "enabled": true,
+    "description": "Master switch - if false, webhook returns 'disabled' immediately"
+  },
+  
+  "git_operations": {
+    "create_branch": {
+      "enabled": true,
+      "description": "Create feature branch from target branch"
+    },
+    "pull_before_branch": {
+      "enabled": true,
+      "description": "Pull latest changes before creating branch"
+    },
+    "commit_changes": {
+      "enabled": true,
+      "description": "Commit changes after Claude Code execution"
+    },
+    "push_to_remote": {
+      "enabled": true,
+      "description": "Push branch to remote repository"
+    },
+    "cleanup_on_error": {
+      "enabled": true,
+      "description": "Return to target branch if pipeline fails"
+    }
+  },
+  
+  "devops_integration": {
+    "update_state_in_progress": {
+      "enabled": false,
+      "description": "Set work item to 'In Progress' when starting"
+    },
+    "update_state_review": {
+      "enabled": false,
+      "description": "Set work item to 'Review' when PR is created"
+    },
+    "create_pull_request": {
+      "enabled": false,
+      "description": "Create pull request in Azure DevOps"
+    },
+    "comment_on_success": {
+      "enabled": false,
+      "description": "Post success comment with PR link on work item"
+    },
+    "comment_on_error": {
+      "enabled": false,
+      "description": "Post error comment on work item when pipeline fails"
+    },
+    "link_work_item_to_pr": {
+      "enabled": false,
+      "description": "Automatically link work item to pull request"
+    }
+  },
+  
+  "ai_agent": {
+    "enabled": true,
+    "description": "Execute AI agent for implementation (if false, skips implementation)",
+    "provider": "github-copilot",
+    "_comment": "Supported providers: 'claude' (Claude Code CLI) or 'github-copilot' (GitHub Copilot CLI)",
+    
+    "claude": {
+      "command": "claude",
+      "args": ["-p", "--permission-mode", "bypassPermissions"],
+      "stdin_prompt": true,
+      "description": "Claude Code CLI with autonomous mode (prompt via stdin to handle special characters)"
+    },
+    
+    "github-copilot": {
+      "command": "copilot",
+      "args": ["-p", "{prompt}", "--allow-all"],
+      "stdin_prompt": false,
+      "description": "GitHub Copilot CLI - fully autonomous mode (--allow-all bypasses all tool/path/URL prompts)"
+    }
+  },
+  
+  "prompt_phases": {
+    "use_custom_prompts": {
+      "enabled": true,
+      "description": "Load prompts from prompt_mapping.json (if false, uses default)"
+    },
+    "adapt_for_autonomous": {
+      "enabled": true,
+      "description": "Remove interactive steps from prompts"
+    },
+    "require_plan_file": {
+      "enabled": true,
+      "description": "Fail if /tmp/wi_{id}_plan.md is not created"
+    },
+    "require_summary_file": {
+      "enabled": true,
+      "description": "Fail if /tmp/wi_{id}_summary.md is not created"
+    }
+  },
+  
+  "quality_enforcement": {
+    "enabled": true,
+    "description": "Enable strict quality enforcement (iterative review and correction)",
+    
+    "iterative_review": {
+      "enabled": true,
+      "description": "Force Claude to review and fix issues in a loop until quality criteria met",
+      "max_iterations": 3
+    },
+    "require_tests": {
+      "enabled": true,
+      "description": "Fail if no tests are created/modified"
+    },
+    "run_tests_before_commit": {
+      "enabled": false,
+      "description": "Execute tests and fail if they don't pass (requires project test setup)"
+    },
+    "run_linter": {
+      "enabled": false,
+      "description": "Run linter and fail if errors found (requires linter setup)"
+    },
+    "enforce_conventions": {
+      "enabled": true,
+      "description": "Strictly enforce coding conventions found in existing code"
+    },
+    "require_documentation": {
+      "enabled": true,
+      "description": "Require documentation for new public methods/classes"
+    }
+  },
+  
+  "validation": {
+    "verify_summary_exists": {
+      "enabled": true,
+      "description": "Check that summary file was created before proceeding"
+    },
+    "verify_git_changes": {
+      "enabled": false,
+      "description": "Fail if no git changes were made (useful to detect no-op runs)"
+    }
+  },
+  
+  "notifications": {
+    "log_to_console": {
+      "enabled": true,
+      "description": "Print detailed logs to console"
+    },
+    "log_webhook_events": {
+      "enabled": true,
+      "description": "Log all incoming webhook events (even ignored ones)"
+    }
+  },
+  
+  "queue_behavior": {
+    "sequential_processing": {
+      "enabled": true,
+      "description": "Process one work item at a time (prevents git conflicts)"
+    },
+    "allow_duplicate_enqueue": {
+      "enabled": false,
+      "description": "Allow same work item to be queued multiple times"
+    }
+  },
+  
+  "timeout_overrides": {
+    "claude_code_timeout": null,
+    "_comment": "Override MAX_AGENT_TIMEOUT from .env (in seconds). null = use .env value"
+  },
+  
+  "_examples": {
+    "_comment": "Example configurations for different scenarios",
+    
+    "dry_run_mode": {
+      "description": "Test workflow without modifying Azure DevOps",
+      "settings": {
+        "create_pull_request": false,
+        "comment_on_success": false,
+        "update_state_in_progress": false,
+        "update_state_review": false,
+        "push_to_remote": false
+      }
+    },
+    
+    "local_testing_only": {
+      "description": "Only execute Claude Code locally, no git/devops operations",
+      "settings": {
+        "git_operations.create_branch": false,
+        "git_operations.commit_changes": false,
+        "git_operations.push_to_remote": false,
+        "devops_integration.create_pull_request": false,
+        "devops_integration.update_state_in_progress": false,
+        "devops_integration.update_state_review": false,
+        "devops_integration.comment_on_success": false
+      }
+    },
+    
+    "manual_pr_creation": {
+      "description": "Let agent code but you create PR manually",
+      "settings": {
+        "push_to_remote": true,
+        "create_pull_request": false,
+        "comment_on_success": false,
+        "update_state_review": false
+      }
+    },
+    
+    "maximum_quality_mode": {
+      "description": "Strictest quality enforcement for production code",
+      "settings": {
+        "quality_enforcement.enabled": true,
+        "quality_enforcement.iterative_review.enabled": true,
+        "quality_enforcement.iterative_review.max_iterations": 3,
+        "quality_enforcement.require_tests": true,
+        "quality_enforcement.enforce_conventions": true,
+        "quality_enforcement.require_documentation": true
+      }
+    },
+    
+    "quick_prototype_mode": {
+      "description": "Fast iteration for prototypes, minimal quality checks",
+      "settings": {
+        "quality_enforcement.enabled": false,
+        "quality_enforcement.iterative_review.enabled": false,
+        "quality_enforcement.require_tests": false,
+        "validation.verify_git_changes": false
+      }
+    }
+  }
+}

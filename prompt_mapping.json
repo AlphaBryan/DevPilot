@@ -1,0 +1,59 @@
+{
+  "_description": "Mapping between Azure DevOps work item types and prompt templates",
+  "_instructions": [
+    "Edit this file to customize which prompt is used for each work item type",
+    "prompt_file: Path relative to repository root (e.g., '.github/prompts/nexkit.implement.prompt.md')",
+    "You can create v2 prompts and update the mappings here without touching the code"
+  ],
+  
+  "default_prompt": ".github/prompts/nexkit.implement.prompt.md",
+  
+  "type_mappings": {
+    "Bug": {
+      "prompt_file": ".github/prompts/nexkit.fix-bug.prompt.md",
+      "description": "Systematic bug fixing workflow with test validation"
+    },
+    "User Story": {
+      "prompt_file": ".github/prompts/nexkit.implement.prompt.md",
+      "description": "Complete implementation workflow for new features"
+    },
+    "Feature": {
+      "prompt_file": ".github/prompts/nexkit.implement.prompt.md",
+      "description": "Feature implementation with planning and testing"
+    },
+    "Task": {
+      "prompt_file": ".github/prompts/nexkit.implement.prompt.md",
+      "description": "General task implementation"
+    },
+    "Product Backlog Item": {
+      "prompt_file": ".github/prompts/nexkit.implement.prompt.md",
+      "description": "Backlog item implementation (Scrum)"
+    },
+    "Requirement": {
+      "prompt_file": ".github/prompts/nexkit.implement.prompt.md",
+      "description": "Requirement implementation"
+    },
+    "Code Review": {
+      "prompt_file": ".github/prompts/nexkit.review.prompt.md",
+      "description": "Detailed code review workflow"
+    },
+    "Refactor": {
+      "prompt_file": ".github/prompts/nexkit.refactor.prompt.md",
+      "description": "Code refactoring workflow"
+    }
+  },
+  
+  "_examples": {
+    "_comment": "Examples for future use - not processed by the agent",
+    "custom_types": {
+      "Spike": {
+        "prompt_file": ".github/prompts/custom/spike.prompt.md",
+        "description": "Research and exploration task"
+      },
+      "Bug (v2)": {
+        "prompt_file": ".github/prompts/v2/fix-bug-v2.prompt.md",
+        "description": "Updated bug fixing workflow"
+      }
+    }
+  }
+}
